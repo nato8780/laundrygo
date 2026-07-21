@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>이벤트 등록 - TO BE</title>
+<style>
+  :root{
+    --bg:#ECEDF3;
+    --card:#FFFFFF;
+    --border:#DCDCE4;
+    --border-light:#E7E7EE;
+    --text:#16171B;
+    --text-secondary:#6B6B76;
+    --placeholder:#B4B4BE;
+    --accent:#2F5AE0;
+    --accent-bg:#EEF2FF;
+    --danger:#E0433E;
+    --radius:10px;
+    --new:#0E9F6E;
+    --new-bg:#E9F9F1;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    padding:40px 32px 100px;
+  }
+  .page-title{
+    font-size:26px;
+    font-weight:800;
+    margin:0 0 20px;
+  }
+  .card{
+    background:var(--card);
+    border-radius:16px;
+    max-width:1120px;
+    margin:0 auto;
+    padding:36px 40px 44px;
+    box-shadow:0 1px 2px rgba(20,20,40,0.04);
+  }
+  .card-title{
+    font-size:19px;
+    font-weight:800;
+    margin:0 0 28px;
+  }
+  .field{
+    margin-bottom:26px;
+  }
+  .field-label{
+    font-weight:700;
+    font-size:14.5px;
+    margin-bottom:10px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .field-label.danger{color:var(--danger);}
+  .hint{
+    font-size:12.5px;
+    color:var(--text-secondary);
+    margin-top:8px;
+  }
+  input[type=text], input[type=number]{
+    width:100%;
+    padding:12px 14px;
+    border:1px solid var(--border);
+    border-radius:8px;
+    font-size:14px;
+    color:var(--text);
+    background:#fff;
+    outline:none;
+  }
+  input::placeholder{color:var(--placeholder);}
+  input:focus{border-color:var(--accent);}
+  .row-flex{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .divider{
+    height:1px;
+    background:var(--border-light);
+    margin:32px 0;
+    border:none;
+  }
+  /* segmented control */
+  .segmented{
+    display:flex;
+    border:1px solid var(--border);
+    border-radius:8px;
+    overflow:hidden;
+  }
+  .segmented button{
+    flex:1;
+    padding:13px 10px;
+    border:none;
+    background:#fff;
+    font-size:14.5px;
+    font-weight:600;
+    color:var(--text);
+    cursor:pointer;
+    border-right:1px solid var(--border);
+  }
+  .segmented button:last-child{border-right:none;}
+  .segmented button.active{
+    color:var(--accent);
+    background:#fff;
+    box-shadow:inset 0 0 0 1.5px var(--accent);
+    position:relative;
+    z-index:1;
+  }
+  .segmented.small button{padding:10px 8px;font-size:13.5px;}
+  /* NEW badge */
+  .new-badge{
+    font-size:10.5px;
+    font-weight:800;
+    color:var(--new);
+    background:var(--new-bg);
+    border-radius:4px;
+    padding:2px 6px;
+    letter-spacing:0.02em;
+  }
+  /* panel container for conditional groups */
+  .subpanel{
+    background:#FAFAFC;
+    border:1px solid var(--border-light);
+    border-radius:10px;
+    padding:22px 22px 8px;
+    margin-top:14px;
+  }
+  .subpanel .field:last-of-type{margin-bottom:14px;}
+  .grid-2{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+  }
+  .input-suffix{
+    position:relative;
+  }
+  .input-suffix input{padding-right:36px;}
+  .input-suffix span{
+    position:absolute;
+    right:14px;
+    top:50%;
+    transform:translateY(-50%);
+    color:var(--text-secondary);
+    font-size:13.5px;
+  }
+  /* tier rows for quantity discount */
+  .tier-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:12px;
+  }
+  .tier-row .qty-input{width:88px;flex:none;}
+  .tier-row .label-inline{
+    font-size:13.5px;
+    color:var(--text-secondary);
+    white-space:nowrap;
+    flex:none;
+  }
+  .tier-row .arrow{color:var(--text-secondary);flex:none;}
+  .tier-row select{
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:11px 10px;
+    font-size:13.5px;
+    background:#fff;
+    flex:none;
+    width:92px;
+  }
+  .tier-row .value-input{width:110px;flex:none;}
+  .tier-row .del-btn{
+    flex:none;
+    width:34px;
+    height:34px;
+    border:1px solid var(--border);
+    border-radius:8px;
+    background:#fff;
+    color:var(--text-secondary);
+    cursor:pointer;
+    font-size:15px;
+    line-height:1;
+  }
+  .tier-row .del-btn:hover{border-color:var(--danger);color:var(--danger);}
+  .add-tier-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:9px 14px;
+    border:1px dashed var(--border);
+    border-radius:8px;
+    background:#fff;
+    color:var(--accent);
+    font-size:13.5px;
+    font-weight:700;
+    cursor:pointer;
+    margin-bottom:18px;
+  }
+  .add-tier-btn:hover{background:var(--accent-bg);}
+  /* item search / checklist (재사용, image1과 동일 스타일) */
+  .section-heading{
+    font-size:15.5px;
+    font-weight:800;
+    margin:0 0 14px;
+  }
+  .select-toggle{
+    display:flex;
+    border:1px solid var(--border);
+    border-radius:8px;
+    overflow:hidden;
+    margin-bottom:16px;
+  }
+  .select-toggle button{
+    flex:1;
+    padding:14px;
+    border:none;
+    background:#fff;
+    font-size:14.5px;
+    font-weight:600;
+    color:var(--text);
+    cursor:pointer;
+    border-right:1px solid var(--border);
+  }
+  .select-toggle button:last-child{border-right:none;}
+  .select-toggle button.active{
+    color:var(--accent);
+    box-shadow:inset 0 0 0 1.5px var(--accent);
+  }
+  .list-box{
+    border:1px solid var(--border);
+    border-radius:10px;
+    overflow:hidden;
+  }
+  .list-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:14px 16px;
+  }
+  .list-header .label{font-weight:700;font-size:14px;color:var(--accent);}
+  .list-header .label.danger{color:var(--danger);}
+  .select-all{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-size:13px;
+    color:var(--text-secondary);
+  }
+  .search-input{
+    margin:0 16px 12px;
+    width:calc(100% - 32px);
+  }
+  .check-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:14px 16px;
+    border-top:1px solid var(--border-light);
+    font-weight:700;
+    font-size:14px;
+  }
+  .check-row input{width:16px;height:16px;}
+  .note{
+    font-size:12.5px;
+    color:var(--text-secondary);
+    margin-top:10px;
+  }
+  .footer{
+    display:flex;
+    justify-content:flex-end;
+    margin-top:8px;
+  }
+  .btn-primary{
+    background:var(--accent);
+    color:#fff;
+    border:none;
+    padding:14px 26px;
+    border-radius:8px;
+    font-size:15px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .legend{
+    max-width:1120px;
+    margin:0 auto 18px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:12.5px;
+    color:var(--text-secondary);
+  }
+</style>
+</head>
+<body>
+
+  <div class="page-title">이벤트 등록 <span style="font-size:14px;font-weight:600;color:var(--text-secondary);">— TO BE 시안</span></div>
+  <div class="legend"><span class="new-badge">NEW</span> 표시는 이번에 추가/변경되는 항목입니다.</div>
+
+  <div class="card">
+    <div class="card-title">할인 이벤트 등록</div>
+
+    <div class="field">
+      <div class="field-label">이벤트명</div>
+      <input type="text" placeholder="예) 6월4차론디데이 24%할인">
+    </div>
+
+    <div class="field">
+      <div class="field-label">이벤트 기간</div>
+      <div class="row-flex">
+        <input type="text" placeholder="시작일">
+        <span style="color:var(--text-secondary);">–</span>
+        <input type="text" placeholder="종료일">
+      </div>
+      <div class="hint">시작일 00:00:00 ~ 종료일 23:59:59 로 등록됩니다.</div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- 할인 방식 : NEW -->
+    <div class="field">
+      <div class="field-label">할인 방식 <span class="new-badge">NEW</span></div>
+      <div class="segmented" id="modeToggle">
+        <button class="active" data-mode="normal">일반 할인</button>
+        <button data-mode="tiered">수량조건부 할인</button>
+      </div>
+    </div>
+
+    <!-- 일반 할인 패널 -->
+    <div id="panel-normal" class="subpanel">
+      <div class="field">
+        <div class="field-label">할인 유형</div>
+        <div class="segmented small" id="typeToggle" style="max-width:280px;">
+          <button class="active" data-type="rate">정률 (%)</button>
+          <button data-type="amount">정액 (원)</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <div class="field-label" id="valueLabel">할인율</div>
+          <div class="input-suffix">
+            <input type="text" id="valueInput" placeholder="예) 24">
+            <span id="valueSuffix">%</span>
+          </div>
+        </div>
+        <div class="field" id="maxDiscountField">
+          <div class="field-label">최대할인금액 <span class="new-badge">NEW</span></div>
+          <div class="input-suffix">
+            <input type="text" placeholder="예) 4,900">
+            <span>원</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">최소주문금액 <span class="new-badge">NEW</span></div>
+        <div class="input-suffix" style="max-width:280px;">
+          <input type="text" placeholder="예) 10,000">
+          <span>원</span>
+        </div>
+        <div class="hint">수선비를 제외한, 할인 적용 후 결제금액 기준으로 판단됩니다.</div>
+      </div>
+    </div>
+
+    <!-- 수량조건부 할인 패널 -->
+    <div id="panel-tiered" class="subpanel" style="display:none;">
+      <div class="field-label" style="margin-bottom:14px;">할인 구간</div>
+
+      <div id="tierRows"></div>
+
+      <button class="add-tier-btn" id="addTierBtn">＋ 구간 추가</button>
+
+      <div class="field">
+        <div class="field-label">최대할인금액 <span class="new-badge">NEW</span></div>
+        <div class="input-suffix" style="max-width:280px;">
+          <input type="text" placeholder="예) 10,000">
+          <span>원</span>
+        </div>
+      </div>
+      <div class="hint" style="margin-top:-8px;margin-bottom:14px;">구간별 조건은 접수 수량 기준이며, 최소주문금액 조건은 적용되지 않습니다.</div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="field">
+      <div class="field-label">키오스크 대상</div>
+      <div class="segmented">
+        <button class="active">전체 키오스크</button>
+        <button>특정 키오스크 제외</button>
+        <button>특정 키오스크</button>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="section-heading">1. 할인 적용 품목 설정</div>
+    <div class="select-toggle">
+      <button>전체 품목</button>
+      <button class="active">특정 품목 선택</button>
+    </div>
+    <div class="list-box">
+      <div class="list-header">
+        <span class="label">할인 대상 품목 선택</span>
+        <span class="select-all"><input type="checkbox">검색 결과 전체 선택</span>
+      </div>
+      <input type="text" class="search-input" value="바지">
+      <div class="check-row"><input type="checkbox">면바지</div>
+      <div class="check-row"><input type="checkbox">모직바지</div>
+      <div class="check-row"><input type="checkbox">바지</div>
+      <div class="check-row"><input type="checkbox">패딩바지</div>
+    </div>
+
+    <div style="height:36px;"></div>
+
+    <div class="section-heading">2. 제외 품목 설정 (선택)</div>
+    <div class="list-box">
+      <div class="list-header">
+        <span class="label danger">할인 제외 품목 선택</span>
+        <span class="select-all"><input type="checkbox">검색 결과 전체 선택</span>
+      </div>
+      <input type="text" class="search-input" placeholder="제외 품목명 검색...">
+    </div>
+    <div class="note">※ '1. 할인 적용 품목'에서 선택된 항목 중 실제 할인에서 제외할 항목을 선택하세요.</div>
+
+    <div class="footer">
+      <button class="btn-primary">이벤트 등록</button>
+    </div>
+  </div>
+
+<script>
+  // 할인 방식 토글
+  const modeToggle = document.getElementById('modeToggle');
+  const panelNormal = document.getElementById('panel-normal');
+  const panelTiered = document.getElementById('panel-tiered');
+
+  modeToggle.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    [...modeToggle.children].forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const mode = btn.dataset.mode;
+    panelNormal.style.display = mode === 'normal' ? 'block' : 'none';
+    panelTiered.style.display = mode === 'tiered' ? 'block' : 'none';
+  });
+
+  // 할인 유형 토글 (정률/정액) -> 라벨/접미사 변경 + 최대할인금액 노출 여부
+  const typeToggle = document.getElementById('typeToggle');
+  const valueLabel = document.getElementById('valueLabel');
+  const valueSuffix = document.getElementById('valueSuffix');
+  const maxDiscountField = document.getElementById('maxDiscountField');
+
+  typeToggle.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    [...typeToggle.children].forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const type = btn.dataset.type;
+    if (type === 'rate') {
+      valueLabel.textContent = '할인율';
+      valueSuffix.textContent = '%';
+      maxDiscountField.style.display = 'block';
+    } else {
+      valueLabel.textContent = '할인 금액';
+      valueSuffix.textContent = '원';
+      maxDiscountField.style.display = 'none';
+    }
+  });
+
+  // 수량조건부 구간 행 추가/삭제
+  const tierRows = document.getElementById('tierRows');
+  const addTierBtn = document.getElementById('addTierBtn');
+  let tierCount = 0;
+
+  function createTierRow() {
+    tierCount++;
+    const row = document.createElement('div');
+    row.className = 'tier-row';
+    row.innerHTML = `
+      <input type="text" class="qty-input" placeholder="예) 3">
+      <span class="label-inline">벌 이상</span>
+      <span class="arrow">→</span>
+      <select>
+        <option value="rate">정률 (%)</option>
+        <option value="amount">정액 (원)</option>
+      </select>
+      <input type="text" class="value-input" placeholder="할인값">
+      <button class="del-btn" type="button">✕</button>
+    `;
+    row.querySelector('.del-btn').addEventListener('click', () => {
+      if (tierRows.children.length > 1) row.remove();
+    });
+    tierRows.appendChild(row);
+  }
+
+  addTierBtn.addEventListener('click', createTierRow);
+  createTierRow(); // 기본 1개 행 표시
+</script>
+
+</body>
+</html>
